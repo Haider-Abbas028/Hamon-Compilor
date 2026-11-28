@@ -1,0 +1,29 @@
+aaghaz Hamon
+~ har semantic error ka ek example
+kaam adad add(adad x, adad y) {
+    wapas x + y;
+}
+kaam khali show(adad x) {
+    wapas x;
+}
+kaam adad badret(adad x) {
+    wapas;
+}
+adad a = 5;
+adad a = 6;
+ashariya f = 1.5;
+adad narrow = f;
+faisla c = haan;
+adad condType = c;
+jumla s = "hi";
+adad wrong = s;
+adad sum = a + s;
+likho(undeclared);
+qatar adad arr[3];
+arr[f] = 1;
+arr[9] = 2;
+adad z = add(1);
+adad z2 = add(1, s);
+ruko;
+agla;
+anjaam

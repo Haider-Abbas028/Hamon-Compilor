@@ -1,6 +1,10 @@
 /* Tiny driver: prints LINE, TOKEN_NAME and LEXEME for every token. */
 #include <stdio.h>
 #include "tokens.h"
+#include "ast.h"
+
+/* The token-dump driver owns yylval; the parser binary defines its own. */
+HamonValue yylval;
 
 extern FILE *yyin;
 extern char *yytext;

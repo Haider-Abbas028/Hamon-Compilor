@@ -1,5 +1,6 @@
 aaghaz Hamon
-dohrao (adad i = 0; i < 3; i++) {
+adad i = 0;
+dohrao (i = 0; i < 3; i++) {
     likho(i);
 }
 jabtak (i > 0) {
