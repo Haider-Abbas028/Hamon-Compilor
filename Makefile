@@ -23,14 +23,14 @@ lexer-test: hamon-lexer
 src/hamon.tab.c src/hamon.tab.h: src/hamon.y
 	$(BISON) -d -o src/hamon.tab.c src/hamon.y
 
-hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/ast.c src/ast.h src/symtab.c src/symtab.h src/semantic.c src/semantic.h src/tokens.c src/tokens.h
+hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/ast.c src/ast.h src/symtab.c src/symtab.h src/semantic.c src/semantic.h src/tac.c src/tac.h src/tokens.c src/tokens.h
 	$(FLEX) -o src/hamon.lex.c src/hamon.l
-	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/ast.c src/symtab.c src/semantic.c src/tokens.c
+	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c src/tokens.c
 
 parser: hamon
 
 parse-test: hamon
-	@for f in tests/hello.hm tests/loops.hm tests/switch.hm tests/functions.hm tests/arrays.hm; do echo "=== $$f"; ./hamon $$f || exit 1; done
+	@for f in tests/hello.hm tests/loops.hm tests/switch.hm tests/functions.hm tests/arrays.hm tests/all_features.hm; do echo "=== $$f"; ./hamon $$f || exit 1; done
 	@echo "=== tests/bad_syntax.hm (errors expected)"
 	@./hamon tests/bad_syntax.hm || true
 	@echo "=== tests/sem_errors.hm (errors expected)"

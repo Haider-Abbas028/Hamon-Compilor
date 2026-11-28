@@ -1,0 +1,40 @@
+aaghaz Hamon
+~ Har feature ka ek example
+kaam adad jodo(adad a, adad b) {
+    wapas a + b;
+}
+kaam khali bolo(jumla s) {
+    likho(s);
+    wapas;
+}
+adad total = jodo(10, 20);
+total += 5;
+adad power = 2 ** 3;
+jumla naam = "Ha" + "mon";
+faisla ok = haan;
+ashariya avg = 3.5;
+qatar adad marks[3] = {80, 90, 70};
+dohrao (adad i = 0; i < 3; i++) {
+    likho("Marks:", marks[i]);
+    agar (i == 1) agla;
+}
+jabtak (total > 10) {
+    total -= 1;
+    agar (total == 10) ruko;
+}
+karo {
+    likho("do");
+    total++;
+} jabtak (total < 12);
+chunao (power) {
+    surat 8: likho("eight");
+    baqi: likho("other");
+}
+agar (ok aur total > 5) {
+    bolo(naam);
+} warna {
+    likho("Fail");
+}
+pucho(total);
+kohli;
+anjaam
