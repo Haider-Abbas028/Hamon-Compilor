@@ -1,0 +1,4 @@
+hamon-lexer
+hamon
+src/hamon.lex.c
+*.o

@@ -1,0 +1,26 @@
+aaghaz Hamon
+~ single-line comment
+~~ multi-line
+   comment ~~
+adad x = 10;
+ashariya pi = 3.14;
+harf ch = 'A';
+jumla msg = "Assalam";
+faisla flag = haan;
+qatar adad marks[3] = {80, 90, 70};
+marks[0] += 2;
+x *= 3; pi /= 2; x %= 4;
+x++; ch--;
+agar (x >= 10 aur flag == haan) { x = 2 ** 3; } warna x = na 1;
+chunao (x) { surat 1: likho(x); baqi: ruko; }
+dohrao (adad i = 0; i < 3; i++) agla;
+jabtak (x < 5) x += 1;
+karo x++; jabtak (x > 0);
+kaam adad f(adad a, adad b) { wapas a - b; }
+pucho(x); likho(msg, x);
+kohli;
+adad mhbt = 1;
+jumla bad = "ISHQ";
+mohabbat
+@
+anjaam
