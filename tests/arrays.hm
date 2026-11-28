@@ -1,0 +1,7 @@
+aaghaz Hamon
+qatar adad marks[3] = {80, 90, 70};
+dohrao (adad i = 0; i < 3; i++) {
+    likho("Marks:", marks[i]);
+}
+marks[0] += 5;
+anjaam

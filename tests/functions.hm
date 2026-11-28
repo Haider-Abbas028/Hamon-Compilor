@@ -1,0 +1,11 @@
+aaghaz Hamon
+kaam adad jodo(adad a, adad b) {
+    wapas a + b;
+}
+kaam khali bolo(jumla s) {
+    likho(s);
+    wapas;
+}
+adad total = jodo(10, 20);
+bolo("called");
+anjaam

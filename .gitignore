@@ -1,4 +1,6 @@
 hamon-lexer
 hamon
 src/hamon.lex.c
+src/hamon.tab.c
+src/hamon.tab.h
 *.o

@@ -1,0 +1,14 @@
+aaghaz Hamon
+dohrao (adad i = 0; i < 3; i++) {
+    likho(i);
+}
+jabtak (i > 0) {
+    i--;
+    agar (i == 1) agla;
+}
+karo {
+    likho(i);
+    agar (i == 0) ruko;
+    i--;
+} jabtak (i >= 0);
+anjaam
