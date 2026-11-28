@@ -1,0 +1,12 @@
+aaghaz Hamon
+~ chhoti optimization demo
+adad a = 2 + 3;
+adad b = a;
+adad c = 4 * 5;
+likho(a, b, c, a + c, a + c);
+adad i = 0;
+jabtak (i < 2) {
+    likho(a * c);
+    i++;
+}
+anjaam

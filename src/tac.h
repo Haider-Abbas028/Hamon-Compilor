@@ -41,4 +41,8 @@ void tac_print(void);
 /* Number of instructions produced. */
 int tac_count(void);
 
+/* Access the list so the optimizer can rewrite it in place. */
+Tac *tac_first(void);
+void tac_set_first(Tac *list);
+
 #endif

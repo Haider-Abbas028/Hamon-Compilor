@@ -5,6 +5,7 @@
 #include "semantic.h"
 #include "symtab.h"
 #include "tac.h"
+#include "opt.h"
 
 extern FILE *yyin;
 extern int yylineno;
@@ -17,6 +18,7 @@ int main(int argc, char **argv)
     int show_ast = 0;
     int show_symtab = 0;
     int show_tac = 0;
+    int show_opt = 0;
     int ok;
     int i;
 
@@ -31,6 +33,8 @@ int main(int argc, char **argv)
             show_symtab = 1;
         } else if (strcmp(argv[i], "--tac") == 0) {
             show_tac = 1;
+        } else if (strcmp(argv[i], "--opt") == 0) {
+            show_opt = 1;
         } else {
             fprintf(stderr, "Unknown flag: %s\n", argv[i]);
             return 2;
@@ -59,9 +63,21 @@ int main(int argc, char **argv)
     if (show_symtab) {
         symtab_print();
     }
-    if (show_tac) {
+    if (show_tac || show_opt) {
         tac_generate(hamon_ast_root);
+    }
+    if (show_tac) {
         tac_print();
+    }
+    if (show_opt) {
+        printf("=== TAC before optimization ===\n");
+        tac_print();
+        opt_run();
+        printf("=== TAC after optimization ===\n");
+        tac_print();
+        opt_print_stats();
+        opt_print_blocks();
+        opt_print_cfg();
     }
     if (!ok) {
         fprintf(stderr, "Semantic analysis failed: %d error(s).\n", semantic_errors());

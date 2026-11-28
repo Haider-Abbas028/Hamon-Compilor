@@ -145,8 +145,22 @@ static char *expr(AstNode *n)
     }
 
     case AST_UNOP: {
-        char *value = expr(n->child[0]);
-        char *t = new_temp();
+        char *value;
+        char *t;
+        char opbuf[8];
+
+        if (strcmp(n->text, "++") == 0 || strcmp(n->text, "--") == 0 ||
+            strcmp(n->text, "post++") == 0 || strcmp(n->text, "post--") == 0) {
+            char *old = load_target(n->child[0]);
+            opbuf[0] = n->text[strlen(n->text) - 1];  /* '+' or '-' */
+            opbuf[1] = '\0';
+            t = new_temp();
+            emit(TAC_BINOP, opbuf, t, old, "1");
+            store_target(n->child[0], t);
+            return (n->text[0] == 'p') ? old : t;     /* postfix returns old value */
+        }
+        value = expr(n->child[0]);
+        t = new_temp();
         emit(TAC_UNOP, n->text, t, value, NULL);
         return t;
     }
@@ -469,4 +483,21 @@ void tac_print(void)
 int tac_count(void)
 {
     return instr_count;
+}
+
+Tac *tac_first(void)
+{
+    return tac_head;
+}
+
+void tac_set_first(Tac *list)
+{
+    tac_head = list;
+    tac_tail = NULL;
+    if (list != NULL) {
+        while (list->next != NULL) {
+            list = list->next;
+        }
+    }
+    tac_tail = list;
 }
