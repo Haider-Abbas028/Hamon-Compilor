@@ -138,7 +138,7 @@ likho("x =", x);
 anjaam
 ```
 
- chalane par:
+Chalane par:
 
 ```bash
 $ ./hamon tests/hello.hm --ast
@@ -253,7 +253,8 @@ Hamon/
 | 5 | `7fa12fa` | TAC + `--tac` |
 | 6 | `cbc42eb` | optimizer + `--opt` |
 | 7 | `e2b5d39` | target code + VM + `--asm`, `--run` |
-| 8 | `0c0b22f` | `run_tests.sh` + ye README |
+| 8 | `0c0b22f` | `run_tests.sh` + pehla README |
+| 8b | `603fb97` | README polish: examples, viva notes, table of contents |
 
 ---
 
