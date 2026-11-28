@@ -23,9 +23,9 @@ lexer-test: hamon-lexer
 src/hamon.tab.c src/hamon.tab.h: src/hamon.y
 	$(BISON) -d -o src/hamon.tab.c src/hamon.y
 
-hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/tokens.c src/tokens.h
+hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/ast.c src/ast.h src/tokens.c src/tokens.h
 	$(FLEX) -o src/hamon.lex.c src/hamon.l
-	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/tokens.c
+	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/ast.c src/tokens.c
 
 parser: hamon
 

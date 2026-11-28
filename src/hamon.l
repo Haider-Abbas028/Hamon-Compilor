@@ -6,11 +6,28 @@
 
 %{
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <strings.h>
 #include "tokens.h"
+#include "ast.h"
+
+extern HamonValue yylval;
 
 static int lexical_errors = 0;
+
+/* Keep a copy of an identifier or string; yytext is overwritten later. */
+static char *lex_copy(const char *text, int len)
+{
+    char *p = (char *)malloc((size_t)len + 1);
+    if (p == NULL) {
+        fprintf(stderr, "Out of memory.\n");
+        exit(2);
+    }
+    memcpy(p, text, (size_t)len);
+    p[len] = '\0';
+    return p;
+}
 
 /* Print exactly the error line demanded by the spec. */
 static void forbidden_error(const char *word, int len)
@@ -130,14 +147,14 @@ FORBIDDEN ([mM][oO][hH][aA][bB][bB][aA][tT]|[mM][hH][bB][tT]|[iI][sS][hH][qQ])
 ","         { return TOK_COMMA; }
 ":"         { return TOK_COLON; }
 
-{FLOAT}     { return TOK_FLOAT; }
-{INT}       { return TOK_INT; }
-'[^']'      { if (!check_forbidden(yytext)) return TOK_CHAR; }
-\"[^\"\n]*\" { if (!check_forbidden(yytext)) return TOK_STRING; }
+{FLOAT}     { yylval.fval = atof(yytext); return TOK_FLOAT; }
+{INT}       { yylval.ival = atoi(yytext); return TOK_INT; }
+'[^']'      { if (!check_forbidden(yytext)) { yylval.cval = yytext[1]; return TOK_CHAR; } }
+\"[^\"\n]*\" { if (!check_forbidden(yytext)) { yylval.str = lex_copy(yytext + 1, yyleng - 2); return TOK_STRING; } }
 
     /* Forbidden words are never allowed, even as part of a longer identifier. */
 {FORBIDDEN} { forbidden_error(yytext, yyleng); }
-{ID}        { if (!check_forbidden(yytext)) return TOK_ID; }
+{ID}        { if (!check_forbidden(yytext)) { yylval.str = lex_copy(yytext, yyleng); return TOK_ID; } }
 
     /* Anything else is a lexical error, but scanning continues. */
 .           { fprintf(stderr, "[Hamon Error] Line %d: unknown character '%s'.\n", yylineno, yytext); lexical_errors++; }
