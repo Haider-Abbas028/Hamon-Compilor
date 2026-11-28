@@ -20,6 +20,7 @@ typedef enum {
     TAC_PRINT,
     TAC_READ,
     TAC_FUNC_START,
+    TAC_FUNC_PARAM,
     TAC_FUNC_END
 } TacOp;
 

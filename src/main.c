@@ -6,6 +6,8 @@
 #include "symtab.h"
 #include "tac.h"
 #include "opt.h"
+#include "codegen.h"
+#include "vm.h"
 
 extern FILE *yyin;
 extern int yylineno;
@@ -19,11 +21,15 @@ int main(int argc, char **argv)
     int show_symtab = 0;
     int show_tac = 0;
     int show_opt = 0;
+    int show_asm = 0;
+    int show_run = 0;
+    int optimized = 0;
     int ok;
     int i;
 
     if (argc < 2) {
-        fprintf(stderr, "Usage: %s file.hm [--ast] [--symtab]\n", argv[0]);
+        fprintf(stderr, "Usage: %s file.hm [--ast] [--symtab] [--tac] "
+                "[--opt] [--asm] [--run]\n", argv[0]);
         return 2;
     }
     for (i = 2; i < argc; i++) {
@@ -35,6 +41,10 @@ int main(int argc, char **argv)
             show_tac = 1;
         } else if (strcmp(argv[i], "--opt") == 0) {
             show_opt = 1;
+        } else if (strcmp(argv[i], "--asm") == 0) {
+            show_asm = 1;
+        } else if (strcmp(argv[i], "--run") == 0) {
+            show_run = 1;
         } else {
             fprintf(stderr, "Unknown flag: %s\n", argv[i]);
             return 2;
@@ -63,7 +73,7 @@ int main(int argc, char **argv)
     if (show_symtab) {
         symtab_print();
     }
-    if (show_tac || show_opt) {
+    if (show_tac || show_opt || show_asm || show_run) {
         tac_generate(hamon_ast_root);
     }
     if (show_tac) {
@@ -73,11 +83,26 @@ int main(int argc, char **argv)
         printf("=== TAC before optimization ===\n");
         tac_print();
         opt_run();
+        optimized = 1;
         printf("=== TAC after optimization ===\n");
         tac_print();
         opt_print_stats();
         opt_print_blocks();
         opt_print_cfg();
+    }
+    if (show_asm || show_run) {
+        if (!optimized) opt_run();
+        codegen_run();
+        if (show_asm) codegen_print();
+        if (show_run) {
+            int vm_ok;
+            printf("=== Program output ===\n");
+            vm_ok = vm_run();
+            if (vm_ok != 0) {
+                fprintf(stderr, "Execution failed.\n");
+                return 1;
+            }
+        }
     }
     if (!ok) {
         fprintf(stderr, "Semantic analysis failed: %d error(s).\n", semantic_errors());

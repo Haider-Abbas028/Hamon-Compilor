@@ -23,9 +23,9 @@ lexer-test: hamon-lexer
 src/hamon.tab.c src/hamon.tab.h: src/hamon.y
 	$(BISON) -d -o src/hamon.tab.c src/hamon.y
 
-hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/ast.c src/ast.h src/symtab.c src/symtab.h src/semantic.c src/semantic.h src/tac.c src/tac.h src/opt.c src/opt.h src/tokens.c src/tokens.h
+hamon: src/hamon.tab.c src/hamon.tab.h src/hamon.l src/main.c src/ast.c src/ast.h src/symtab.c src/symtab.h src/semantic.c src/semantic.h src/tac.c src/tac.h src/opt.c src/opt.h src/codegen.c src/codegen.h src/vm.c src/vm.h src/tokens.c src/tokens.h
 	$(FLEX) -o src/hamon.lex.c src/hamon.l
-	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c src/opt.c src/tokens.c
+	$(CC) $(CFLAGS) -o $@ src/hamon.tab.c src/hamon.lex.c src/main.c src/ast.c src/symtab.c src/semantic.c src/tac.c src/opt.c src/codegen.c src/vm.c src/tokens.c
 
 parser: hamon
 

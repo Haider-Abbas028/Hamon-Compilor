@@ -317,6 +317,7 @@ static void gen_stmt(AstNode *n)
 
     case AST_FOR: {
         char *top = new_label();
+        char *step = new_label();
         end = new_label();
         if (n->child[0] != NULL) {
             if (n->child[0]->kind == AST_VAR_DECL) {
@@ -331,10 +332,11 @@ static void gen_stmt(AstNode *n)
             emit(TAC_IF_FALSE, NULL, end, cond, NULL);
         }
         break_stack[break_top++] = end;
-        continue_stack[continue_top++] = top;
+        continue_stack[continue_top++] = step;  /* agla must still run the step */
         gen_stmt(n->child[3]);
         break_top--;
         continue_top--;
+        emit(TAC_LABEL, NULL, step, NULL, NULL);
         if (n->child[2] != NULL) {
             expr(n->child[2]);
         }
@@ -392,6 +394,9 @@ static void gen_stmt(AstNode *n)
 
     case AST_FUNC:
         emit(TAC_FUNC_START, NULL, n->text, NULL, NULL);
+        for (p = n->child[1]; p != NULL; p = p->next) {
+            emit(TAC_FUNC_PARAM, NULL, p->text, NULL, NULL);
+        }
         gen_stmt(n->child[2]);
         emit(TAC_FUNC_END, NULL, n->text, NULL, NULL);
         break;
@@ -472,6 +477,9 @@ void tac_print(void)
             break;
         case TAC_FUNC_START:
             printf("func %s:\n", t->result);
+            break;
+        case TAC_FUNC_PARAM:
+            printf("func param %s\n", t->result);
             break;
         case TAC_FUNC_END:
             printf("end func %s\n", t->result);
