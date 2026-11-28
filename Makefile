@@ -4,7 +4,7 @@ FLEX    = flex
 BISON   = bison
 CFLAGS  = -Wall -Wextra -g
 
-.PHONY: all lexer lexer-test parser parse-test test clean
+.PHONY: all lexer lexer-test parser parse-test test run-test clean
 
 all: hamon
 
@@ -37,6 +37,9 @@ parse-test: hamon
 	@./hamon tests/sem_errors.hm 2>&1 | tail -3 || true
 
 test: lexer-test parse-test
+
+run-test: hamon
+	@bash run_tests.sh
 
 clean:
 	rm -f hamon hamon-lexer src/hamon.tab.c src/hamon.tab.h src/hamon.lex.c
