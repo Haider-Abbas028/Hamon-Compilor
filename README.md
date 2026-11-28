@@ -18,7 +18,8 @@ hai — lexer, parser, AST, semantic check, TAC, optimizer, target code aur VM.
 7. [Phases and commits](#phases-and-commits)
 8. [Testing](#testing)
 9. [Viva notes](#viva-notes)
-10. [AI tools used](#ai-tools-used)
+10. [Theory docs](#theory-docs)
+11. [AI tools used](#ai-tools-used)
 
 ---
 
@@ -213,6 +214,7 @@ Hamon/
 ├── Makefile               # build aur test targets
 ├── README.md              # ye file
 ├── run_tests.sh           # sab tests ek command me
+├── docs/                  # FIRST/FOLLOW, LL(1), LR tables, DAG notes
 ├── src/
 │   ├── hamon.l            # Flex: tokens, comments, forbidden words
 │   ├── hamon.y            # Bison: grammar, precedence, AST actions
@@ -324,6 +326,22 @@ Semantic analysis successful.
   pehle registers flush+clear hote hain taaki loop me stale value na aaye.
 - VM memory slots, value stack aur call frames rakhta hai — isliye functions,
   arrays aur recursion-style calls chal sakte hain.
+
+---
+
+## Theory docs
+
+Compiler-design theory ke short viva notes `docs/` me hain (Hamon ke chhote
+subset par based):
+
+| Note | Topic |
+|---|---|
+| [FIRST / FOLLOW](docs/first_follow.md) | LL(1) table ke liye sets |
+| [LL(1) parsing](docs/ll1.md) | predictive table + `x = 1 + 2 ;` trace |
+| [LR / LALR tables](docs/lr_tables.md) | item sets, action/goto, Bison report |
+| [DAG and optimization](docs/dag.md) | folding, CSE, basic blocks, CFG |
+
+Index: [docs/README.md](docs/README.md)
 
 ---
 
