@@ -58,14 +58,14 @@ static void emit(TacOp kind, const char *op, const char *result,
 static char *new_temp(void)
 {
     char buf[32];
-    sprintf(buf, "t%d", ++temp_no);
+    snprintf(buf, sizeof(buf), "t%d", ++temp_no);
     return tac_copy(buf);
 }
 
 static char *new_label(void)
 {
     char buf[32];
-    sprintf(buf, "L%d", ++label_no);
+    snprintf(buf, sizeof(buf), "L%d", ++label_no);
     return tac_copy(buf);
 }
 
@@ -122,13 +122,13 @@ static char *expr(AstNode *n)
     case AST_ID:
         return tac_copy(n->text);
     case AST_INT:
-        sprintf(buf, "%d", n->ival);
+        snprintf(buf, sizeof(buf), "%d", n->ival);
         return tac_copy(buf);
     case AST_FLOAT:
-        sprintf(buf, "%g", n->fval);
+        snprintf(buf, sizeof(buf), "%.17g", n->fval);
         return tac_copy(buf);
     case AST_CHAR:
-        sprintf(buf, "'%c'", n->cval);
+        snprintf(buf, sizeof(buf), "'%c'", n->cval);
         return tac_copy(buf);
     case AST_STRING:
         sprintf(buf, "\"%s\"", n->text);
@@ -289,6 +289,10 @@ static void gen_stmt(AstNode *n)
         emit(TAC_LABEL, NULL, top, NULL, NULL);
         cond = expr(n->child[0]);
         emit(TAC_IF_FALSE, NULL, end, cond, NULL);
+        if (break_top >= 64 || continue_top >= 64) {
+            fprintf(stderr, "TAC error: loop nesting limit exceeded.\n");
+            exit(2);
+        }
         break_stack[break_top++] = end;
         continue_stack[continue_top++] = top;
         gen_stmt(n->child[1]);
@@ -301,13 +305,19 @@ static void gen_stmt(AstNode *n)
 
     case AST_DO: {
         char *top = new_label();
+        char *cond_label = new_label();
         end = new_label();
         emit(TAC_LABEL, NULL, top, NULL, NULL);
+        if (break_top >= 64 || continue_top >= 64) {
+            fprintf(stderr, "TAC error: loop nesting limit exceeded.\n");
+            exit(2);
+        }
         break_stack[break_top++] = end;
-        continue_stack[continue_top++] = top;
+        continue_stack[continue_top++] = cond_label;
         gen_stmt(n->child[0]);
         break_top--;
         continue_top--;
+        emit(TAC_LABEL, NULL, cond_label, NULL, NULL);
         cond = expr(n->child[1]);
         emit(TAC_IF_FALSE, NULL, end, cond, NULL);
         emit(TAC_GOTO, NULL, top, NULL, NULL);
@@ -331,6 +341,10 @@ static void gen_stmt(AstNode *n)
             cond = expr(n->child[1]);
             emit(TAC_IF_FALSE, NULL, end, cond, NULL);
         }
+        if (break_top >= 64 || continue_top >= 64) {
+            fprintf(stderr, "TAC error: loop nesting limit exceeded.\n");
+            exit(2);
+        }
         break_stack[break_top++] = end;
         continue_stack[continue_top++] = step;  /* agla must still run the step */
         gen_stmt(n->child[3]);
@@ -352,7 +366,11 @@ static void gen_stmt(AstNode *n)
         int ncases = 0;
         end = new_label();
 
-        for (p = n->child[1]; p != NULL && ncases < 64; p = p->next) {
+        for (p = n->child[1]; p != NULL; p = p->next) {
+            if (ncases >= 64) {
+                fprintf(stderr, "TAC error: switch supports at most 64 cases.\n");
+                exit(2);
+            }
             char *cmp = new_temp();
             char *case_value = expr(p->child[0]);
             labels[ncases++] = new_label();
@@ -361,6 +379,10 @@ static void gen_stmt(AstNode *n)
         }
         emit(TAC_GOTO, NULL, n->child[2] == NULL ? end : default_label, NULL, NULL);
 
+        if (break_top >= 64) {
+            fprintf(stderr, "TAC error: break nesting limit exceeded.\n");
+            exit(2);
+        }
         break_stack[break_top++] = end;
         i = 0;
         for (p = n->child[1]; p != NULL; p = p->next) {
@@ -406,8 +428,23 @@ static void gen_stmt(AstNode *n)
     }
 }
 
+static void free_tac_list(Tac *list)
+{
+    while (list != NULL) {
+        Tac *next = list->next;
+        free(list->op);
+        free(list->result);
+        free(list->arg1);
+        free(list->arg2);
+        free(list);
+        list = next;
+    }
+}
+
 void tac_generate(AstNode *root)
 {
+    /* Free the previous generated list if this API is used more than once. */
+    free_tac_list(tac_head);
     tac_head = NULL;
     tac_tail = NULL;
     temp_no = 0;
@@ -508,4 +545,8 @@ void tac_set_first(Tac *list)
         }
     }
     tac_tail = list;
+    instr_count = 0;
+    for (list = tac_head; list != NULL; list = list->next) {
+        instr_count++;
+    }
 }

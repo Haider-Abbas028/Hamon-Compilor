@@ -9,6 +9,7 @@
 static int error_count = 0;
 static int loop_depth = 0;
 static int switch_depth = 0;
+static int function_depth = 0;
 static Type current_return = TYPE_KHALI;
 
 /* Print an error in the exact format required by the spec. */
@@ -112,6 +113,10 @@ static Type check_expr(AstNode *n)
         Type index_type = check_expr(n->child[1]);
         if (index_type != TYPE_ERROR && index_type != TYPE_ADAD) {
             sem_error(n->line, "array index must be adad, got %s", type_name(index_type));
+        }
+        if (n->child[0] == NULL || n->child[1] == NULL) {
+            sem_error(n->line, "malformed array access");
+            return TYPE_ERROR;
         }
         if (n->child[0]->kind != AST_ID) {
             sem_error(n->line, "indexing needs an array name");
@@ -261,30 +266,46 @@ static void check_stmt(AstNode *n)
     }
 
     switch (n->kind) {
-    case AST_FUNC:
-        if (symtab_lookup_local(n->text) != NULL) {
+    case AST_FUNC: {
+        Type return_type = n->child[0] == NULL ? TYPE_ERROR : type_from_string(n->child[0]->text);
+        Type previous_return = current_return;
+        int duplicate = symtab_lookup_local(n->text) != NULL;
+        int param_count = 0;
+
+        if (duplicate) {
             sem_error(n->line, "redeclaration of '%s'", n->text);
         } else {
-            symtab_insert(n->text, type_from_string(n->child[0]->text),
-                          KIND_FUNC, n->line);
+            s = symtab_insert(n->text, return_type, KIND_FUNC, n->line);
         }
-        s = symtab_lookup(n->text);
+        /* Do not modify a previous declaration's signature on a duplicate. */
+        if (!duplicate && s != NULL) {
+            s->nparams = 0;
+        }
         symtab_push();
         for (p = n->child[1]; p != NULL; p = p->next) {
-            Type ptype = type_from_string(p->child[0]->text);
+            Type ptype = p->child[0] == NULL ? TYPE_ERROR : type_from_string(p->child[0]->text);
             if (symtab_lookup_local(p->text) != NULL) {
                 sem_error(p->line, "redeclaration of parameter '%s'", p->text);
             } else {
                 symtab_insert(p->text, ptype, KIND_VAR, p->line);
             }
-            if (s != NULL && s->nparams < 8) {
-                s->params[s->nparams++] = ptype;
+            param_count++;
+            if (!duplicate && s != NULL) {
+                if (s->nparams < 8) {
+                    s->params[s->nparams++] = ptype;
+                } else if (param_count == 9) {
+                    sem_error(p->line, "function '%s' exceeds maximum of 8 parameters", n->text);
+                }
             }
         }
-        current_return = type_from_string(n->child[0]->text);
+        current_return = return_type;
+        function_depth++;
         check_stmt(n->child[2]);
+        function_depth--;
+        current_return = previous_return;
         symtab_pop();
         break;
+    }
 
     case AST_VAR_DECL:
         type = type_from_string(n->child[0]->text);
@@ -400,6 +421,11 @@ static void check_stmt(AstNode *n)
         break;
 
     case AST_RETURN:
+        if (function_depth == 0) {
+            sem_error(n->line, "return used outside function");
+            if (n->child[0] != NULL) check_expr(n->child[0]);
+            break;
+        }
         if (current_return == TYPE_KHALI) {
             if (n->child[0] != NULL) {
                 sem_error(n->line, "khali function cannot return a value");
@@ -456,6 +482,7 @@ int semantic_check(AstNode *root)
     error_count = 0;
     loop_depth = 0;
     switch_depth = 0;
+    function_depth = 0;
     current_return = TYPE_KHALI;
     symtab_init();
     check_list(root);

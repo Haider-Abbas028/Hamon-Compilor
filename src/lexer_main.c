@@ -1,9 +1,7 @@
-/* Tiny driver: prints LINE, TOKEN_NAME and LEXEME for every token. */
 #include <stdio.h>
 #include "tokens.h"
 #include "ast.h"
 
-/* The token-dump driver owns yylval; the parser binary defines its own. */
 HamonValue yylval;
 
 extern FILE *yyin;
@@ -15,6 +13,7 @@ extern int hamon_lex_errors(void);
 int main(int argc, char **argv)
 {
     int code;
+    int errors;
 
     if (argc != 2) {
         fprintf(stderr, "Usage: %s file.hm\n", argv[0]);
@@ -22,20 +21,32 @@ int main(int argc, char **argv)
     }
 
     yyin = fopen(argv[1], "r");
+
     if (yyin == NULL) {
         perror(argv[1]);
         return 2;
     }
 
     printf("LINE  TOKEN                LEXEME\n");
-    while ((code = yylex()) != 0) {
-        printf("%-4d  %-18s  %s\n", yylineno, token_name(code), yytext);
-    }
-    printf("%-4d  %-18s  \n", yylineno, "EOF");
 
-    if (hamon_lex_errors() > 0) {
-        fprintf(stderr, "Lexical errors: %d\n", hamon_lex_errors());
+    while ((code = yylex()) != 0) {
+        printf("%-4d  %-18s  %s\n",
+               yylineno,
+               token_name(code),
+               yytext ? yytext : "");
+    }
+
+    printf("%-4d  %-18s\n", yylineno, "EOF");
+
+    errors = hamon_lex_errors();
+
+    fclose(yyin);
+    yyin = NULL;
+
+    if (errors > 0) {
+        fprintf(stderr, "Lexical errors: %d\n", errors);
         return 1;
     }
+
     return 0;
 }

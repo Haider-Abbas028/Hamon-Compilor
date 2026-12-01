@@ -1,4 +1,4 @@
-/* Three-address code (TAC) generation from a checked AST. */
+
 #ifndef HAMON_TAC_H
 #define HAMON_TAC_H
 
@@ -26,23 +26,17 @@ typedef enum {
 
 typedef struct Tac {
     TacOp kind;
-    char *op;               /* operator text, when needed */
-    char *result;           /* destination or label */
+    char *op;
+    char *result;
     char *arg1;
     char *arg2;
     struct Tac *next;
 } Tac;
 
-/* Build the TAC list for the whole program. */
 void tac_generate(AstNode *root);
-
-/* Print the list, one instruction per line. */
 void tac_print(void);
-
-/* Number of instructions produced. */
 int tac_count(void);
 
-/* Access the list so the optimizer can rewrite it in place. */
 Tac *tac_first(void);
 void tac_set_first(Tac *list);
 
