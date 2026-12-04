@@ -252,7 +252,12 @@ static void gen_stmt(AstNode *n)
 
     case AST_PRINT:
         for (p = n->child[0]; p != NULL; p = p->next) {
-            emit(TAC_PRINT, NULL, NULL, expr(p), NULL);
+            /*
+             * arg2 = "0": another argument follows; separate with a space.
+             * arg2 = "1": final argument; finish the print statement with newline.
+             */
+            emit(TAC_PRINT, NULL, NULL, expr(p),
+                 p->next != NULL ? "0" : "1");
         }
         break;
 
@@ -388,6 +393,14 @@ static void gen_stmt(AstNode *n)
         for (p = n->child[1]; p != NULL; p = p->next) {
             emit(TAC_LABEL, NULL, labels[i++], NULL, NULL);
             gen_list(p->child[1]);
+
+            /*
+             * Hamon switch cases do not fall through.
+             * After a matched case finishes, jump past the remaining cases
+             * and the default block. An explicit ruko still jumps to the
+             * same end label.
+             */
+            emit(TAC_GOTO, NULL, end, NULL, NULL);
         }
         break_top--;
         emit(TAC_LABEL, NULL, default_label, NULL, NULL);

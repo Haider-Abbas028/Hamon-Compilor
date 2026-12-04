@@ -127,7 +127,7 @@ static char *string_of(Value v)
 
     if (isfinite(v.num) &&
         v.num >= -1e15 && v.num <= 1e15 &&
-        v.num == trunc(v.num) {
+        v.num == trunc(v.num)) {
         snprintf(buf, 64, "%.0f", v.num);
     } else {
         snprintf(buf, 64, "%g", v.num);
@@ -136,20 +136,23 @@ static char *string_of(Value v)
     return buf;
 }
 
-static void print_value(Value v)
+static void print_value(Value v, int end_line)
 {
     if (v.is_str) {
-        printf("%s\n", v.str ? v.str : "");
+        printf("%s", v.str ? v.str : "");
+        fputs(end_line ? "\n" : " ", stdout);
         return;
     }
 
     if (isfinite(v.num) &&
         v.num >= -1e15 && v.num <= 1e15 &&
         v.num == trunc(v.num)) {
-        printf("%.0f\n", v.num);
+        printf("%.0f", v.num);
     } else {
-        printf("%g\n", v.num);
+        printf("%g", v.num);
     }
+
+    fputs(end_line ? "\n" : " ", stdout);
 }
 
 static double compare_values(const char *op, Value a, Value b)
@@ -159,7 +162,7 @@ static double compare_values(const char *op, Value a, Value b)
 
     if (a.is_str && b.is_str) {
         int c = strcmp(a.str ? a.str : "",
-                      b.str ? b.str : "");
+                       b.str ? b.str : "");
 
         if (!strcmp(op, "==")) return c == 0;
         if (!strcmp(op, "!=")) return c != 0;
@@ -502,7 +505,7 @@ int vm_run(void)
             break;
 
         case OP_PRINT:
-            print_value(a);
+            print_value(a, x->b.num != 0.0);
             pc++;
             break;
 

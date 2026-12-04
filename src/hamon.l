@@ -83,122 +83,122 @@ FORBIDDEN ([mM][oO][hH][aA][bB][bB][aA][tT]|[mM][hH][bB][tT]|[iI][sS][hH][qQ])
 
 %%
 
-/* Comments */
+ /* Comments */
 "~~"                    { BEGIN(COMMENT); }
 "~"                     { BEGIN(LINE_COMMENT); }
 
-<LINE_COMMENT>[^\n]+      { check_forbidden(yytext); }
-<LINE_COMMENT>\n          { BEGIN(INITIAL); }
+<LINE_COMMENT>[^\n]+    { check_forbidden(yytext); }
+<LINE_COMMENT>\n        { BEGIN(INITIAL); }
 
-<COMMENT>"~~"             { BEGIN(INITIAL); }
-<COMMENT>{FORBIDDEN}      { forbidden_error(yytext, yyleng); }
-<COMMENT>\n              { }
-<COMMENT>.                { }
+<COMMENT>"~~"           { BEGIN(INITIAL); }
+<COMMENT>{FORBIDDEN}    { forbidden_error(yytext, yyleng); }
+<COMMENT>\n             { }
+<COMMENT>.              { }
 
-/* Whitespace */
+ /* Whitespace */
 [ \t\r]+                { }
 \n                      { }
 
-/* Keywords */
-"aaghaz"                 { return TOK_AAGHAZ; }
-"anjaam"                 { return TOK_ANJAAM; }
-"adad"                   { return TOK_ADAD; }
-"ashariya"               { return TOK_ASHARIYA; }
-"harf"                   { return TOK_HARF; }
-"jumla"                  { return TOK_JUMLA; }
-"faisla"                 { return TOK_FAISLA; }
-"khali"                  { return TOK_KHALI; }
-"haan"                   { return TOK_HAAN; }
-"naa"                    { return TOK_NAA; }
-"agar"                   { return TOK_AGAR; }
-"warna"                  { return TOK_WARNA; }
-"chunao"                 { return TOK_CHUNAO; }
-"surat"                  { return TOK_SURAT; }
-"baqi"                   { return TOK_BAQI; }
-"dohrao"                 { return TOK_DOHRAO; }
-"jabtak"                 { return TOK_JABTAK; }
-"karo"                   { return TOK_KARO; }
-"ruko"                   { return TOK_RUKO; }
-"agla"                   { return TOK_AGLA; }
-"kaam"                   { return TOK_KAAM; }
-"wapas"                  { return TOK_WAPAS; }
-"likho"                  { return TOK_LIKHO; }
-"pucho"                  { return TOK_PUCHO; }
-"qatar"                  { return TOK_QATAR; }
-"aur"                    { return TOK_AUR; }
-"ya"                     { return TOK_YA; }
-"na"                     { return TOK_NA; }
-"kohli"                  { return TOK_KOHLI; }
+ /* Keywords */
+"aaghaz"                { return TOK_AAGHAZ; }
+"anjaam"                { return TOK_ANJAAM; }
+"adad"                  { return TOK_ADAD; }
+"ashariya"              { return TOK_ASHARIYA; }
+"harf"                  { return TOK_HARF; }
+"jumla"                 { return TOK_JUMLA; }
+"faisla"                { return TOK_FAISLA; }
+"khali"                 { return TOK_KHALI; }
+"haan"                  { return TOK_HAAN; }
+"naa"                   { return TOK_NAA; }
+"agar"                  { return TOK_AGAR; }
+"warna"                 { return TOK_WARNA; }
+"chunao"                { return TOK_CHUNAO; }
+"surat"                 { return TOK_SURAT; }
+"baqi"                  { return TOK_BAQI; }
+"dohrao"                { return TOK_DOHRAO; }
+"jabtak"                { return TOK_JABTAK; }
+"karo"                  { return TOK_KARO; }
+"ruko"                  { return TOK_RUKO; }
+"agla"                  { return TOK_AGLA; }
+"kaam"                  { return TOK_KAAM; }
+"wapas"                 { return TOK_WAPAS; }
+"likho"                 { return TOK_LIKHO; }
+"pucho"                 { return TOK_PUCHO; }
+"qatar"                 { return TOK_QATAR; }
+"aur"                   { return TOK_AUR; }
+"ya"                    { return TOK_YA; }
+"na"                    { return TOK_NA; }
+"kohli"                 { return TOK_KOHLI; }
 
-/* Operators */
-"**"                     { return TOK_POW; }
-"+="                     { return TOK_PLUS_ASSIGN; }
-"-="                     { return TOK_MINUS_ASSIGN; }
-"*="                     { return TOK_STAR_ASSIGN; }
-"/="                     { return TOK_SLASH_ASSIGN; }
-"%="                     { return TOK_PERCENT_ASSIGN; }
-">="                     { return TOK_GE; }
-"<="                     { return TOK_LE; }
-"=="                     { return TOK_EQ; }
-"!="                     { return TOK_NE; }
-"++"                     { return TOK_INC; }
-"--"                     { return TOK_DEC; }
+ /* Operators */
+"**"                    { return TOK_POW; }
+"+="                    { return TOK_PLUS_ASSIGN; }
+"-="                    { return TOK_MINUS_ASSIGN; }
+"*="                    { return TOK_STAR_ASSIGN; }
+"/="                    { return TOK_SLASH_ASSIGN; }
+"%="                    { return TOK_PERCENT_ASSIGN; }
+">="                    { return TOK_GE; }
+"<="                    { return TOK_LE; }
+"=="                    { return TOK_EQ; }
+"!="                    { return TOK_NE; }
+"++"                    { return TOK_INC; }
+"--"                    { return TOK_DEC; }
 
-"+"                      { return TOK_PLUS; }
-"-"                      { return TOK_MINUS; }
-"*"                      { return TOK_STAR; }
-"/"                      { return TOK_SLASH; }
-"%"                      { return TOK_PERCENT; }
-">"                      { return TOK_GT; }
-"<"                      { return TOK_LT; }
-"="                      { return TOK_ASSIGN; }
+"+"                     { return TOK_PLUS; }
+"-"                     { return TOK_MINUS; }
+"*"                     { return TOK_STAR; }
+"/"                     { return TOK_SLASH; }
+"%"                     { return TOK_PERCENT; }
+">"                     { return TOK_GT; }
+"<"                     { return TOK_LT; }
+"="                     { return TOK_ASSIGN; }
 
-/* Delimiters */
-"("                      { return TOK_LPAREN; }
-")"                      { return TOK_RPAREN; }
-"{"                      { return TOK_LBRACE; }
-"}"                      { return TOK_RBRACE; }
-"["                      { return TOK_LBRACKET; }
-"]"                      { return TOK_RBRACKET; }
-";"                      { return TOK_SEMI; }
-","                      { return TOK_COMMA; }
-":"                      { return TOK_COLON; }
+ /* Delimiters */
+"("                     { return TOK_LPAREN; }
+")"                     { return TOK_RPAREN; }
+"{"                     { return TOK_LBRACE; }
+"}"                     { return TOK_RBRACE; }
+"["                     { return TOK_LBRACKET; }
+"]"                     { return TOK_RBRACKET; }
+";"                     { return TOK_SEMI; }
+","                     { return TOK_COMMA; }
+":"                     { return TOK_COLON; }
 
-/* Literals */
-{FLOAT}                  { yylval.fval = atof(yytext); return TOK_FLOAT; }
-{INT}                    { yylval.ival = atoi(yytext); return TOK_INT; }
+ /* Literals */
+{FLOAT}                 { yylval.fval = atof(yytext); return TOK_FLOAT; }
+{INT}                   { yylval.ival = atoi(yytext); return TOK_INT; }
 
-'[^']'                   {
-                             if (!check_forbidden(yytext)) {
-                                 yylval.cval = yytext[1];
-                                 return TOK_CHAR;
-                             }
-                         }
+'[^']'                  {
+                            if (!check_forbidden(yytext)) {
+                                yylval.cval = yytext[1];
+                                return TOK_CHAR;
+                            }
+                        }
 
-\"[^\"\n]*\"             {
-                             if (!check_forbidden(yytext)) {
-                                 yylval.str = lex_copy(yytext + 1, yyleng - 2);
-                                 return TOK_STRING;
-                             }
-                         }
+\"[^\"\n]*\"            {
+                            if (!check_forbidden(yytext)) {
+                                yylval.str = lex_copy(yytext + 1, yyleng - 2);
+                                return TOK_STRING;
+                            }
+                        }
 
-/* Forbidden words */
-{FORBIDDEN}              { forbidden_error(yytext, yyleng); }
+ /* Forbidden words */
+{FORBIDDEN}             { forbidden_error(yytext, yyleng); }
 
-/* Identifiers */
-{ID}                     {
-                             if (!check_forbidden(yytext)) {
-                                 yylval.str = lex_copy(yytext, yyleng);
-                                 return TOK_ID;
-                             }
-                         }
+ /* Identifiers */
+{ID}                    {
+                            if (!check_forbidden(yytext)) {
+                                yylval.str = lex_copy(yytext, yyleng);
+                                return TOK_ID;
+                            }
+                        }
 
-/* Invalid characters */
-.                        {
-                             fprintf(stderr,
-                                     "[Hamon Error] Line %d: unknown character '%s'.\n",
-                                     yylineno, yytext);
-                             lexical_errors++;
-                         }
+ /* Invalid characters */
+.                       {
+                            fprintf(stderr,
+                                    "[Hamon Error] Line %d: unknown character '%s'.\n",
+                                    yylineno, yytext);
+                            lexical_errors++;
+                        }
 
 %%

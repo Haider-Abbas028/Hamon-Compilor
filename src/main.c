@@ -1,4 +1,3 @@
-
 #include <stdio.h>
 #include <string.h>
 
@@ -15,6 +14,30 @@ extern int yyparse(void);
 extern int hamon_lex_errors(void);
 extern int hamon_syntax_errors(void);
 
+static void print_line(void)
+{
+    puts("============================================================");
+}
+
+static void print_section(const char *title)
+{
+    printf("\n[%s]\n", title);
+    puts("------------------------------------------------------------");
+}
+
+static void print_status(const char *name, const char *status)
+{
+    printf("  %-22s : %s\n", name, status);
+}
+
+static void print_usage(const char *program)
+{
+    fprintf(stderr,
+            "Usage: %s file.hm [--ast] [--symtab] "
+            "[--tac] [--opt] [--asm] [--run]\n",
+            program);
+}
+
 int main(int argc, char **argv)
 {
     int show_ast = 0;
@@ -25,13 +48,12 @@ int main(int argc, char **argv)
     int show_run = 0;
     int optimized = 0;
     int ok;
+    int lex_errors;
+    int syntax_errors;
     int i;
 
     if (argc < 2) {
-        fprintf(stderr,
-                "Usage: %s file.hm [--ast] [--symtab] "
-                "[--tac] [--opt] [--asm] [--run]\n",
-                argv[0]);
+        print_usage(argv[0]);
         return 2;
     }
 
@@ -50,65 +72,88 @@ int main(int argc, char **argv)
             show_run = 1;
         else {
             fprintf(stderr, "Unknown flag: %s\n", argv[i]);
+            print_usage(argv[0]);
             return 2;
         }
     }
 
-    yyin = fopen(argv[1], "r");
+    print_line();
+    puts("                 HAMON PROGRAMMING LANGUAGE");
+    puts("                       COMPILER v1.0");
+    print_line();
+    printf("  Source file : %s\n", argv[1]);
 
+    yyin = fopen(argv[1], "r");
     if (yyin == NULL) {
         perror(argv[1]);
         return 2;
     }
 
     ok = yyparse();
+    lex_errors = hamon_lex_errors();
+    syntax_errors = hamon_syntax_errors();
 
-    if (ok != 0 || hamon_lex_errors() != 0 ||
-        hamon_syntax_errors() != 0) {
+    if (ok != 0 || lex_errors != 0 || syntax_errors != 0) {
+        print_section("SOURCE ANALYSIS");
+        print_status("Lexical analysis",
+                     lex_errors == 0 ? "SUCCESS" : "FAILED");
+        print_status("Syntax analysis",
+                     syntax_errors == 0 && ok == 0 ? "SUCCESS" : "FAILED");
         fprintf(stderr,
-                "Parsing failed: %d syntax error(s), "
+                "\n  Parsing failed: %d syntax error(s), "
                 "%d lexical error(s).\n",
-                hamon_syntax_errors(), hamon_lex_errors());
+                syntax_errors, lex_errors);
         fclose(yyin);
         return 1;
     }
 
     fclose(yyin);
 
-    printf("Parsing successful: %s\n", argv[1]);
+    print_section("SOURCE ANALYSIS");
+    print_status("Lexical analysis", "SUCCESS");
+    print_status("Syntax analysis", "SUCCESS");
 
     ok = semantic_check(hamon_ast_root);
 
     if (show_ast) {
-        printf("=== AST ===\n");
+        print_section("ABSTRACT SYNTAX TREE");
         ast_print(hamon_ast_root, 0);
     }
 
-    if (show_symtab)
+    if (show_symtab) {
+        print_section("SYMBOL TABLE");
         symtab_print();
+    }
 
     if (!ok) {
-        fprintf(stderr, "Semantic analysis failed: %d error(s).\n",
+        print_status("Semantic analysis", "FAILED");
+        fprintf(stderr, "\n  Semantic analysis failed: %d error(s).\n",
                 semantic_errors());
         return 1;
     }
 
+    print_status("Semantic analysis", "SUCCESS");
+
     if (show_tac || show_opt || show_asm || show_run)
         tac_generate(hamon_ast_root);
 
-    if (show_tac)
+    if (show_tac) {
+        print_section("THREE-ADDRESS CODE");
         tac_print();
+    }
 
     if (show_opt) {
-        printf("=== TAC before optimization ===\n");
+        print_section("OPTIMIZATION");
+        puts("TAC before optimization:");
         tac_print();
 
         opt_run();
         optimized = 1;
 
-        printf("=== TAC after optimization ===\n");
+        puts("\nTAC after optimization:");
         tac_print();
 
+        puts("\nOptimization statistics:");
         opt_print_stats();
         opt_print_blocks();
         opt_print_cfg();
@@ -120,22 +165,39 @@ int main(int argc, char **argv)
 
         codegen_run();
 
-        if (show_asm)
+        if (show_asm) {
+            print_section("GENERATED TARGET CODE");
             codegen_print();
+        }
 
         if (show_run) {
             int vm_ok;
 
-            printf("=== Program output ===\n");
+            print_section("PROGRAM OUTPUT");
             vm_ok = vm_run();
+            puts("------------------------------------------------------------");
 
             if (vm_ok != 0) {
-                fprintf(stderr, "Execution failed.\n");
+                print_status("Execution", "FAILED");
+                fprintf(stderr, "\n  Program execution failed.\n");
                 return 1;
             }
+
+            print_status("Execution", "SUCCESS");
         }
     }
 
-    printf("Semantic analysis successful.\n");
+    print_section("COMPILATION SUMMARY");
+    print_status("Source analysis", "SUCCESS");
+    print_status("Semantic analysis", "SUCCESS");
+    if (show_run)
+        print_status("Program execution", "SUCCESS");
+    else
+        print_status("Program execution", "NOT REQUESTED");
+
+    print_line();
+    puts("                 COMPILATION COMPLETED");
+    print_line();
+
     return 0;
 }

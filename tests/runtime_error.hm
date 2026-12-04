@@ -1,0 +1,6 @@
+aaghaz Hamon
+adad a = 10;
+adad b = 0;
+adad result = a / b;
+likho(result);
+anjaam

@@ -623,6 +623,15 @@ static void prescan(Tac *list)
             intern(t->result);
             break;
 
+        case TAC_CALL:
+            /*
+             * Function-call results are assigned to temporaries after the
+             * call. They must receive memory slots during prescan, before
+             * register spilling or flushing can access them.
+             */
+            intern(t->result);
+            break;
+
         default:
             break;
         }
@@ -831,7 +840,14 @@ static void gen_one(Tac *t, int *param_idx)
         break;
 
     case TAC_PRINT:
-        emit(OP_PRINT, operand_of(t->arg1), blank(), blank(), NULL);
+        /*
+         * b = 0: print a space after this argument.
+         * b = 1: print a newline after this argument.
+         * An absent marker defaults to ending the line.
+         */
+        emit(OP_PRINT, operand_of(t->arg1),
+             op_imm(t->arg2 && strcmp(t->arg2, "0") == 0 ? 0 : 1),
+             blank(), NULL);
         break;
 
     case TAC_READ:
